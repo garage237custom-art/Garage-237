@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garage 237</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f4f4;color:#222;font-size:13px}
+:root{
+  --azul:#1A73E8;--verde:#0F6E56;--laranja:#854F0B;--roxo:#534AB7;--preto:#1a1a1a;
+  --domingo:#E24B4A;--sabado:#F9A825;--amarelo-h:#BA7517;
+  --azul-l:#E8F0FE;--verde-l:#E1F5EE;--laranja-l:#FFF3E0;--roxo-l:#F3F0FF;
+}
+
+/* TOPBAR */
+.topbar{background:var(--azul);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:48px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+.topbar-brand{font-size:15px;font-weight:700;color:white;display:flex;align-items:center;gap:8px}
+.topbar-nav{display:flex;gap:4px}
+.nav-btn{padding:6px 14px;border-radius:20px;border:none;font-size:12px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.8);transition:all 0.15s}
+.nav-btn.active{background:white;color:var(--azul);font-weight:700}
+.nav-btn:hover:not(.active){background:rgba(255,255,255,0.15);color:white}
+
+/* MONTH STRIP */
+.month-strip{background:white;border-bottom:1px solid #e0e0e0;padding:8px 16px;display:flex;gap:6px;overflow-x:auto}
+.month-btn{padding:4px 12px;border-radius:20px;border:1px solid #ddd;font-size:11px;cursor:pointer;background:white;color:#666;white-space:nowrap;transition:all 0.15s}
+.month-btn.active{background:var(--azul);color:white;border-color:var(--azul);font-weight:700}
+.month-btn:hover:not(.active){border-color:var(--azul);color:var(--azul)}
+
+/* ACTION BAR */
+.action-bar{background:white;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e0e0e0}
+.btn{padding:7px 16px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.15s}
+.btn-primary{background:var(--azul);color:white}
+.btn-primary:hover{background:#1558b0}
+.btn-success{background:var(--verde);color:white}
+.btn-success:hover{background:#085041}
+.btn-danger{background:var(--domingo);color:white}
+.btn-danger:hover{background:#b01a1a}
+.btn-secondary{background:#f0f0f0;color:#444;border:1px solid #ddd}
+.btn-secondary:hover{background:#e0e0e0}
+.btn-sm{padding:3px 10px;font-size:11px;border-radius:4px}
+.btn-encaixe{background:#e8f5e9;color:var(--verde);border:1px solid #b2dfdb;font-weight:600}
+.btn-encaixe:hover{background:#c8e6c9}
+.btn-edit{background:var(--azul-l);color:var(--azul);border:1px solid #bbdefb}
+.btn-edit:hover{background:#bbdefb}
+
+/* TABELA AGENDA */
+.table-wrap{overflow-x:auto;background:white}
+table.agenda{width:100%;border-collapse:collapse;font-size:11px;min-width:900px}
+table.agenda th{padding:6px 8px;font-weight:700;font-size:10px;text-align:center;border:0.5px solid rgba(255,255,255,0.3);white-space:nowrap;position:sticky;top:48px}
+table.agenda td{padding:5px 8px;border-bottom:0.5px solid #e8e8e8;border-right:0.5px solid #f0f0f0;white-space:nowrap;vertical-align:middle}
+table.agenda tr:hover td:not(.domingo):not(.sabado){background:#fafafa}
+.th-azul{background:var(--azul)}
+.th-verde{background:var(--verde)}
+.th-laranja{background:var(--laranja)}
+.th-roxo{background:var(--roxo)}
+.th-preto{background:var(--preto)}
+.th-amarelo{background:var(--amarelo-h)}
+table.agenda th{color:white}
+
+.domingo{background:var(--domingo)!important;color:white!important;font-weight:700;text-align:center}
+.sabado{background:var(--sabado)!important;color:white!important;font-weight:700;text-align:center}
+
+.badge{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:700}
+.badge-sim{background:#1D9E75;color:white}
+.badge-nao{background:var(--domingo);color:white}
+.badge-k1{background:var(--verde-l);color:#085041}
+.badge-k2{background:#FAEEDA;color:#633806}
+.badge-k3{background:#F0997B;color:#712B13}
+.badge-lucrou{background:var(--verde-l);color:#085041}
+.badge-naocobriu{background:#FCEBEB;color:#791F1F}
+.badge-agendado{background:#E8F0FE;color:#0C447C}
+.badge-emandamento{background:#FFF3E0;color:#633806}
+.badge-concluido{background:var(--verde-l);color:#085041}
+.badge-aguardando{background:#F1EFE8;color:#5F5E5A}
+
+/* RESUMO BAR */
+.resumo-bar{background:#f8f8f8;border-top:2px solid var(--preto);padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.res-card{background:white;border:1px solid #e0e0e0;border-radius:6px;padding:10px 12px}
+.res-lbl{font-size:10px;color:#888;margin-bottom:3px}
+.res-val{font-size:16px;font-weight:700;color:#222}
+.res-sub{font-size:10px;color:#aaa;margin-top:2px}
+.res-val.verde{color:var(--verde)}
+.res-val.roxo{color:var(--roxo)}
+.res-val.laranja{color:#854F0B}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:white;border-radius:10px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.modal-header{padding:16px 20px;background:var(--azul);color:white;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:14px;font-weight:700}
+.modal-close{background:none;border:none;color:white;font-size:20px;cursor:pointer;line-height:1}
+.modal-body{padding:20px}
+.modal-footer{padding:12px 20px;border-top:1px solid #eee;display:flex;gap:8px;justify-content:flex-end}
+
+/* FORM */
+.form-section{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #eee}
+.form-row{display:grid;gap:10px;margin-bottom:10px}
+.form-row-2{grid-template-columns:1fr 1fr}
+.form-row-3{grid-template-columns:1fr 1fr 1fr}
+.form-row-1{grid-template-columns:1fr}
+.form-group label{font-size:11px;color:#666;display:block;margin-bottom:4px;font-weight:600}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:5px;font-size:12px;color:#222;background:white;transition:border 0.15s}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 2px rgba(26,115,232,0.15)}
+.form-group input[readonly]{background:#f8f8f8;color:#888}
+
+/* STEPS */
+.steps{display:flex;gap:0;margin-bottom:16px;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden}
+.step{flex:1;padding:8px 10px;text-align:center;font-size:11px;color:#999;cursor:pointer;background:white;border-right:1px solid #e0e0e0;transition:all 0.15s}
+.step:last-child{border-right:none}
+.step.active{background:var(--azul);color:white;font-weight:700}
+.step.done{background:var(--verde-l);color:#085041;font-weight:600}
+.step-num{font-size:14px;font-weight:700;display:block;margin-bottom:2px}
+
+/* CONFIG */
+.config-card{background:white;border:1px solid #e0e0e0;border-radius:8px;padding:16px;margin-bottom:12px}
+.config-card h4{font-size:13px;font-weight:700;color:var(--azul);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid #eee}
+.config-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid #f0f0f0}
+.config-row:last-child{border-bottom:none}
+.config-label{font-size:12px;color:#444}
+.config-input{width:120px;padding:4px 8px;border:1px solid #ddd;border-radius:4px;font-size:12px;text-align:right}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:48px 24px;color:#aaa}
+.empty-state .icon{font-size:48px;margin-bottom:12px;opacity:0.4}
+.empty-state p{font-size:13px;color:#888;margin-bottom:16px}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:#222;color:white;padding:10px 18px;border-radius:6px;font-size:12px;z-index:2000;opacity:0;transition:opacity 0.3s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* DETAIL VIEW */
+.detail-section{background:#f8f8f8;border-radius:6px;padding:12px;margin-bottom:10px}
+.detail-section h5{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:8px}
+.detail-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px}
+.detail-label{color:#888}
+.detail-value{font-weight:600;color:#222}
+.lucro-display{background:var(--roxo-l);border:1px solid #c5cae9;border-radius:6px;padding:12px;text-align:center;margin-top:10px}
+.lucro-display .lbl{font-size:11px;color:var(--roxo);font-weight:600}
+.lucro-display .val{font-size:22px;font-weight:700;color:var(--roxo)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">🚗 Garage 237</div>
+  <div class="topbar-nav">
+    <button class="nav-btn active" onclick="showScreen('agenda')">Agenda</button>
+    <button class="nav-btn" onclick="showScreen('config')">Configurações</button>
+  </div>
+</div>
+
+<!-- SCREEN: AGENDA -->
+<div id="screen-agenda" class="screen active">
+  <div class="month-strip" id="monthStrip"></div>
+  <div class="action-bar">
+    <span id="agendaInfo" style="font-size:12px;color:#666"></span>
+    <button class="btn btn-primary" onclick="abrirModal('novo')">+ Novo serviço</button>
+  </div>
+  <div class="table-wrap">
+    <table class="agenda" id="tabelaAgenda">
+      <thead>
+        <tr>
+          <th class="th-azul">Data</th>
+          <th class="th-azul">Dia</th>
+          <th class="th-azul">Cliente</th>
+          <th class="th-azul">Modelo</th>
+          <th class="th-azul">Serviço</th>
+          <th class="th-azul">Período</th>
+          <th class="th-azul">Encaixe?</th>
+          <th class="th-azul">Carros/dia</th>
+          <th class="th-verde">Valor cobrado</th>
+          <th class="th-verde">Custo mat.</th>
+          <th class="th-laranja">Forma pgto</th>
+          <th class="th-laranja">Recebido</th>
+          <th class="th-roxo">Lucro bruto</th>
+          <th class="th-amarelo">Status</th>
+          <th class="th-preto">Ações</th>
+        </tr>
+      </thead>
+      <tbody id="agendaBody"></tbody>
+    </table>
+  </div>
+  <div class="resumo-bar" id="resumoBar"></div>
+</div>
+
+<!-- SCREEN: CONFIG -->
+<div id="screen-config" class="screen">
+  <div style="padding:16px;max-width:600px">
+    <div class="config-card">
+      <h4>Custos Fixos Mensais</h4>
+      <div id="configFixos"></div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;background:#E8F0FE;padding:8px 10px;border-radius:4px">
+        <span style="font-weight:700;font-size:12px">Total fixo mensal</span>
+        <span style="font-weight:700;font-size:14px;color:var(--azul)" id="totalFixo">R$ 0,00</span>
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="salvarConfig()">Salvar configurações</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO/EDITAR SERVIÇO -->
+<div class="modal-overlay" id="modalOverlay" style="display:none" onclick="fecharModalClick(event)">
+  <div class="modal">
+    <div class="modal-header" id="modalHeader">
+      <h3 id="modalTitulo">Novo serviço</h3>
+      <button class="modal-close" onclick="fecharModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DADOS E ESTADO
+// ============================================================
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+const DIAS_SEMANA = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
+const DIAS_FULL = ['Domingo','Segunda feira','Terça feira','Quarta feira','Quinta feira','Sexta feira','Sábado']
+
+let mesSelecionado = new Date().getMonth()
+let anoSelecionado = new Date().getFullYear()
+let servicoEditando = null
+
+const CONFIG_DEFAULT = {
+  fixos: [
+    {nome:'Aluguel + IPTU', valor:4600},
+    {nome:'Retirada Lucas', valor:4000},
+    {nome:'Retirada Erick', valor:4000},
+    {nome:'Salário Jefferson', valor:2450},
+    {nome:'Sistema American Cut', valor:200},
+    {nome:'Claude', valor:130},
+    {nome:'Internet', valor:100},
+    {nome:'Galão de água', valor:30},
+    {nome:'Seguro incêndio', valor:150},
+  ]
+}
+
+function getConfig(){
+  const c = localStorage.getItem('g237_config')
+  return c ? JSON.parse(c) : CONFIG_DEFAULT
+}
+function salvarConfigData(cfg){
+  localStorage.setItem('g237_config', JSON.stringify(cfg))
+}
+function getTotalFixo(){
+  return getConfig().fixos.reduce((s,f)=>s+Number(f.valor),0)
+}
+
+function getServicos(){
+  const d = localStorage.getItem('g237_servicos')
+  return d ? JSON.parse(d) : []
+}
+function salvarServicos(servicos){
+  localStorage.setItem('g237_servicos', JSON.stringify(servicos))
+}
+function getServicosDoMes(mes, ano){
+  return getServicos().filter(s=>{
+    const d = new Date(s.data)
+    return d.getMonth()===mes && d.getFullYear()===ano
+  })
+}
+
+// ============================================================
+// NAVEGAÇÃO
+// ============================================================
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'))
+  document.getElementById('screen-'+name).classList.add('active')
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'))
+  const map = {agenda:0, config:1}
+  document.querySelectorAll('.nav-btn')[map[name]].classList.add('active')
+  if(name==='agenda') renderAgenda()
+  if(name==='config') renderConfig()
+}
+
+// ============================================================
+// MESES
+// ============================================================
+function renderMeses(){
+  const strip = document.getElementById('monthStrip')
+  strip.innerHTML = ''
+  MESES.forEach((m,i)=>{
+    const btn = document.createElement('button')
+    btn.className = 'month-btn'+(i===mesSelecionado?' active':'')
+    btn.textContent = m.substring(0,3)
+    btn.onclick = ()=>{ mesSelecionado=i; renderAgenda() }
+    strip.appendChild(btn)
+  })
+}
+
+// ============================================================
+// AGENDA
+// ============================================================
+function getDiasDoMes(mes,ano){
+  const dias = []
+  const total = new Date(ano,mes+1,0).getDate()
+  for(let d=1;d<=total;d++) dias.push(new Date(ano,mes,d))
+  return dias
+}
+
+function carrosPorDia(data, servicos){
+  const key = data.toISOString().split('T')[0]
+  return servicos.filter(s=>s.data===key).length
+}
+
+function fmtMoeda(v){
+  if(v===null||v===undefined||v==='') return '—'
+  return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
+}
+function fmtData(str){
+  if(!str) return ''
+  const p = str.split('-')
+  return p[2]+'/'+p[1]+'/'+p[0].substring(2)
+}
+
+function renderAgenda(){
+  renderMeses()
+  const servicos = getServicosDoMes(mesSelecionado, anoSelecionado)
+  const dias = getDiasDoMes(mesSelecionado, anoSelecionado)
+  const nomeMes = MESES[mesSelecionado]
+
+  document.getElementById('agendaInfo').innerHTML =
+    `<strong>${nomeMes} ${anoSelecionado}</strong> — <strong style="color:#1A73E8">${servicos.length} serviços</strong>`
+
+  const tbody = document.getElementById('agendaBody')
+  tbody.innerHTML = ''
+
+  // Agrupar por data
+  const servicosPorDia = {}
+  servicos.forEach(s=>{
+    if(!servicosPorDia[s.data]) servicosPorDia[s.data]=[]
+    servicosPorDia[s.data].push(s)
+  })
+
+  dias.forEach(dia=>{
+    const dw = dia.getDay()
+    const isDom = dw===0
+    const isSab = dw===6
+    const key = dia.toISOString().split('T')[0]
+    const partes = key.split('-')
+    const dataFmt = partes[2]+'/'+partes[1]
+
+    if(isDom||isSab){
+      const tr = document.createElement('tr')
+      const tdClass = isDom?'domingo':'sabado'
+      tr.innerHTML = `<td class="${tdClass}" colspan="15">${isDom?'Domingo':'Sábado'} — ${dataFmt}</td>`
+      tbody.appendChild(tr)
+    } else {
+      const diasServicos = servicosPorDia[key]||[]
+      if(diasServicos.length===0){
+        // Linha vazia de dia útil
+        const tr = document.createElement('tr')
+        const nCarros = 0
+        tr.innerHTML = `
+          <td style="color:#aaa">${dataFmt}</td>
+          <td style="color:#aaa">${DIAS_SEMANA[dw]}</td>
+          <td colspan="11" style="color:#ddd;font-style:italic">— vazio —</td>
+          <td style="color:#aaa">—</td>
+          <td>
+            <button class="btn btn-sm btn-encaixe" onclick="abrirModal('novo','${key}')">+ serviço</button>
+          </td>`
+        tbody.appendChild(tr)
+      } else {
+        diasServicos.forEach((s,idx)=>{
+          const tr = document.createElement('tr')
+          const qtd = diasServicos.length
+          const kBadge = qtd>=3?'k3':qtd===2?'k2':'k1'
+          const encBadge = s.encaixe==='Sim'?'<span class="badge badge-sim">SIM</span>':'<span class="badge badge-nao">NÃO</span>'
+          const lucro = (s.recebido&&s.custoMaterial)?Number(s.recebido)-Number(s.custoMaterial):null
+          const lucroFmt = lucro!==null?fmtMoeda(lucro):'—'
+          const lucroColor = lucro!==null?(lucro>0?'color:#085041':'color:#E24B4A'):''
+
+          let statusBadge = ''
+          if(!s.valorCobrado) statusBadge = '<span class="badge badge-agendado">agendado</span>'
+          else if(!s.recebido) statusBadge = '<span class="badge badge-emandamento">em andamento</span>'
+          else if(lucro>0) statusBadge = '<span class="badge badge-lucrou">lucrou</span>'
+          else statusBadge = '<span class="badge badge-naocobriu">não cobriu mat.</span>'
+
+          tr.innerHTML = `
+            <td>${dataFmt}</td>
+            <td style="color:#666">${DIAS_SEMANA[dw]}</td>
+            <td style="text-align:left;font-weight:600">${s.cliente||'—'}</td>
+            <td style="text-align:left">${s.modelo||'—'}</td>
+            <td style="text-align:left;color:#333">${(s.marca?s.marca+' ':'')}${s.servico||''}</td>
+            <td>${s.periodo||'—'}</td>
+            <td>${encBadge}</td>
+            <td><span class="badge badge-${kBadge}">${qtd}</span></td>
+            <td style="text-align:right;color:#0F6E56;font-weight:600">${fmtMoeda(s.valorCobrado)}</td>
+            <td style="text-align:right;color:#666">${fmtMoeda(s.custoMaterial)}</td>
+            <td>${s.formaPgto||'—'}</td>
+            <td style="text-align:right;color:#0F6E56;font-weight:600">${fmtMoeda(s.recebido)}</td>
+            <td style="text-align:right;${lucroColor};font-weight:600">${lucroFmt}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <div style="display:flex;gap:4px">
+                <button class="btn btn-sm btn-edit" onclick="abrirModal('editar','${s.id}')">editar</button>
+                ${idx===diasServicos.length-1?`<button class="btn btn-sm btn-encaixe" onclick="abrirModal('novo','${key}')">+ encaixe</button>`:''}
+              </div>
+            </td>`
+          tbody.appendChild(tr)
+        })
+      }
+    }
+  })
+
+  renderResumo(servicos)
+}
+
+// ============================================================
+// RESUMO
+// ============================================================
+function renderResumo(servicos){
+  const fixo = getTotalFixo()
+  const concluidos = servicos.filter(s=>s.recebido&&s.custoMaterial)
+  const totalCarros = servicos.length
+  const fatBruto = servicos.reduce((s,v)=>s+Number(v.valorCobrado||0),0)
+  const totalRecebido = concluidos.reduce((s,v)=>s+Number(v.recebido||0),0)
+  const totalMaterial = concluidos.reduce((s,v)=>s+Number(v.custoMaterial||0),0)
+  const lucroLiq = totalRecebido - totalMaterial - fixo
+  const custoPorCarro = totalCarros>0?(fixo/totalCarros):0
+  const lucroMedio = totalCarros>0?(lucroLiq/totalCarros):0
+
+  const bar = document.getElementById('resumoBar')
+  bar.innerHTML = `
+    <div class="res-card">
+      <div class="res-lbl">Carros no mês</div>
+      <div class="res-val">${totalCarros}</div>
+      <div class="res-sub">custo fixo/carro: ${fmtMoeda(custoPorCarro)}</div>
+    </div>
+    <div class="res-card">
+      <div class="res-lbl">Faturamento bruto</div>
+      <div class="res-val verde">${fmtMoeda(fatBruto)}</div>
+      <div class="res-sub">recebido: ${fmtMoeda(totalRecebido)}</div>
+    </div>
+    <div class="res-card">
+      <div class="res-lbl">Total material</div>
+      <div class="res-val laranja">${fmtMoeda(totalMaterial)}</div>
+      <div class="res-sub">custo fixo: ${fmtMoeda(fixo)}</div>
+    </div>
+    <div class="res-card">
+      <div class="res-lbl">Lucro líquido</div>
+      <div class="res-val roxo">${fmtMoeda(lucroLiq)}</div>
+      <div class="res-sub">médio/carro: ${fmtMoeda(lucroMedio)}</div>
+    </div>`
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function abrirModal(tipo, param){
+  const overlay = document.getElementById('modalOverlay')
+  overlay.style.display = 'flex'
+
+  if(tipo==='novo'){
+    servicoEditando = null
+    const dataPreenchida = (param&&param.includes('-'))?param:''
+    document.getElementById('modalTitulo').textContent = 'Novo serviço'
+    document.getElementById('modalHeader').style.background = 'var(--azul)'
+    renderFormNovo(dataPreenchida)
+  } else if(tipo==='editar'){
+    const servicos = getServicos()
+    servicoEditando = servicos.find(s=>s.id===param)
+    if(!servicoEditando) return
+    document.getElementById('modalTitulo').textContent = 'Editar serviço'
+    document.getElementById('modalHeader').style.background = 'var(--roxo)'
+    renderFormEditar(servicoEditando)
+  }
+}
+
+function fecharModal(){
+  document.getElementById('modalOverlay').style.display='none'
+  servicoEditando = null
+}
+function fecharModalClick(e){
+  if(e.target.id==='modalOverlay') fecharModal()
+}
+
+function renderFormNovo(dataPreenchida){
+  const body = document.getElementById('modalBody')
+  const footer = document.getElementById('modalFooter')
+
+  body.innerHTML = `
+    <div class="steps">
+      <div class="step active"><span class="step-num">1</span>Agendamento</div>
+      <div class="step"><span class="step-num">2</span>Fechamento</div>
+      <div class="step"><span class="step-num">3</span>Recebimento</div>
+    </div>
+    <div id="stepContent"></div>`
+
+  let step = 1
+  let dados = {data: dataPreenchida}
+
+  function renderStep(){
+    document.querySelectorAll('.step').forEach((s,i)=>{
+      s.classList.remove('active','done')
+      if(i+1===step) s.classList.add('active')
+      if(i+1<step) s.classList.add('done')
+    })
+    const c = document.getElementById('stepContent')
+    if(step===1){
+      c.innerHTML = `
+        <div class="form-row form-row-2">
+          <div class="form-group"><label>Data *</label><input type="date" id="f_data" value="${dados.data||''}"></div>
+          <div class="form-group"><label>Cliente *</label><input type="text" id="f_cliente" value="${dados.cliente||''}" placeholder="Nome do cliente"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label>Telefone</label><input type="text" id="f_tel" value="${dados.telefone||''}" placeholder="(19) 9xxxx-xxxx"></div>
+          <div class="form-group"><label>Modelo do carro *</label><input type="text" id="f_modelo" value="${dados.modelo||''}" placeholder="Ex: HB20, T-cross"></div>
+        </div>
+        <div class="form-row form-row-3">
+          <div class="form-group"><label>Categoria</label><select id="f_cat">
+            <option ${dados.categoria==='Insulfilm'?'selected':''}>Insulfilm</option>
+            <option ${dados.categoria==='Envelopamento'?'selected':''}>Envelopamento</option>
+            <option ${dados.categoria==='PPF'?'selected':''}>PPF</option>
+            <option ${dados.categoria==='Insulfilm + Envelopamento'?'selected':''}>Insulfilm + Envelopamento</option>
+            <option ${dados.categoria==='Insulfilm + PPF'?'selected':''}>Insulfilm + PPF</option>
+            <option ${dados.categoria==='Envelopamento + PPF'?'selected':''}>Envelopamento + PPF</option>
+          </select></div>
+          <div class="form-group"><label>Marca/Filme</label><select id="f_marca">
+            ${['Across','Garware','3M Color Stable','3M Cristaline','FX G35','FX G20/G05','Cerâmica IR','Oracal','Beaver','SID','Mactac','XPEL','Outro'].map(m=>`<option ${dados.marca===m?'selected':''}>${m}</option>`).join('')}
+          </select></div>
+          <div class="form-group"><label>Serviço</label><select id="f_serv">
+            ${['Laterais e traseiro','Completo','Parabrisa','Teto flutuante','Chrome delete','Capô','Parcial','PPF Frontal','PPF Farois','Combo'].map(s=>`<option ${dados.servico===s?'selected':''}>${s}</option>`).join('')}
+          </select></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label>Período</label><select id="f_per">
+            ${['Manhã','Tarde','Meio período','Dia todo'].map(p=>`<option ${dados.periodo===p?'selected':''}>${p}</option>`).join('')}
+          </select></div>
+          <div class="form-group"><label>Encaixe?</label><select id="f_enc">
+            <option ${dados.encaixe==='Sim'?'selected':''}>Sim</option>
+            <option ${dados.encaixe==='Não'?'selected':''}>Não</option>
+          </select></div>
+        </div>`
+    } else if(step===2){
+      c.innerHTML = `
+        <div style="background:#E1F5EE;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#085041">
+          <strong>${dados.cliente}</strong> — ${dados.modelo} — ${dados.marca} ${dados.servico}
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label>Valor cobrado (R$) *</label><input type="number" id="f_valor" value="${dados.valorCobrado||''}" placeholder="0.00" step="0.01"></div>
+          <div class="form-group"><label>Custo do material (R$) *</label><input type="number" id="f_material" value="${dados.custoMaterial||''}" placeholder="0.00" step="0.01"></div>
+        </div>
+        <div style="background:#FFF3E0;border-radius:6px;padding:10px;font-size:11px;color:#633806;margin-top:4px">
+          Preencha ao fechar o valor com o cliente. Pode deixar em branco e preencher depois.
+        </div>`
+    } else if(step===3){
+      const lucro = dados.recebido&&dados.custoMaterial?(Number(dados.recebido)-Number(dados.custoMaterial)):null
+      c.innerHTML = `
+        <div style="background:#E1F5EE;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#085041">
+          <strong>${dados.cliente}</strong> — Valor cobrado: <strong>${fmtMoeda(dados.valorCobrado)}</strong>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label>Forma de pagamento</label><select id="f_pgto">
+            ${['Dinheiro','Pix','Débito','Crédito 1x','Crédito 2x','Crédito 3x','Crédito 4x','Crédito 5x','Crédito 6x','Crédito 7x','Crédito 8x','Crédito 9x','Crédito 10x'].map(p=>`<option ${dados.formaPgto===p?'selected':''}>${p}</option>`).join('')}
+          </select></div>
+          <div class="form-group"><label>Recebido limpo (R$) *</label><input type="number" id="f_recebido" value="${dados.recebido||''}" placeholder="0.00" step="0.01" oninput="atualizarLucro()"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group"><label>Data do recebimento</label><input type="date" id="f_dtreceb" value="${dados.dataRecebimento||dados.data||''}"></div>
+          <div class="form-group"><label>Como chegou</label><select id="f_canal">
+            ${['Indicação','Instagram','Google','Retorno','Passante','WhatsApp','Outros'].map(c=>`<option ${dados.comoChegou===c?'selected':''}>${c}</option>`).join('')}
+          </select></div>
+        </div>
+        <div id="lucroPreview" style="margin-top:10px"></div>`
+      setTimeout(atualizarLucro,50)
+    }
+  }
+
+  function atualizarLucro(){
+    const rec = parseFloat(document.getElementById('f_recebido')?.value||0)
+    const mat = parseFloat(dados.custoMaterial||0)
+    if(rec&&mat){
+      const l = rec-mat
+      document.getElementById('lucroPreview').innerHTML = `
+        <div class="lucro-display">
+          <div class="lbl">Lucro bruto deste serviço</div>
+          <div class="val" style="color:${l>0?'var(--verde)':'var(--domingo)'}">${fmtMoeda(l)}</div>
+          <div style="font-size:10px;color:#888;margin-top:4px">recebido ${fmtMoeda(rec)} − material ${fmtMoeda(mat)}</div>
+        </div>`
+    }
+  }
+
+  function coletarStep(){
+    if(step===1){
+      dados.data = document.getElementById('f_data').value
+      dados.cliente = document.getElementById('f_cliente').value
+      dados.telefone = document.getElementById('f_tel').value
+      dados.modelo = document.getElementById('f_modelo').value
+      dados.categoria = document.getElementById('f_cat').value
+      dados.marca = document.getElementById('f_marca').value
+      dados.servico = document.getElementById('f_serv').value
+      dados.periodo = document.getElementById('f_per').value
+      dados.encaixe = document.getElementById('f_enc').value
+      if(!dados.data||!dados.cliente||!dados.modelo){showToast('Preencha data, cliente e modelo'); return false}
+    } else if(step===2){
+      dados.valorCobrado = document.getElementById('f_valor').value
+      dados.custoMaterial = document.getElementById('f_material').value
+    } else if(step===3){
+      dados.formaPgto = document.getElementById('f_pgto').value
+      dados.recebido = document.getElementById('f_recebido').value
+      dados.dataRecebimento = document.getElementById('f_dtreceb').value
+      dados.comoChegou = document.getElementById('f_canal').value
+    }
+    return true
+  }
+
+  footer.innerHTML = ''
+  const btnCancelar = document.createElement('button')
+  btnCancelar.className='btn btn-secondary'; btnCancelar.textContent='Cancelar'
+  btnCancelar.onclick = fecharModal
+  footer.appendChild(btnCancelar)
+
+  const btnAnterior = document.createElement('button')
+  btnAnterior.className='btn btn-secondary'; btnAnterior.textContent='← Anterior'
+  btnAnterior.id='btnAnterior'; btnAnterior.style.display='none'
+  btnAnterior.onclick = ()=>{ if(step>1){step--;renderStep();atualizarBotoes()} }
+  footer.appendChild(btnAnterior)
+
+  const btnSalvarRascunho = document.createElement('button')
+  btnSalvarRascunho.className='btn btn-secondary'; btnSalvarRascunho.textContent='Salvar como agendado'
+  btnSalvarRascunho.id='btnRascunho'
+  btnSalvarRascunho.onclick = ()=>{
+    if(!coletarStep()) return
+    salvarServico(dados)
+  }
+  footer.appendChild(btnSalvarRascunho)
+
+  const btnProximo = document.createElement('button')
+  btnProximo.className='btn btn-primary'; btnProximo.textContent='Próximo →'
+  btnProximo.id='btnProximo'
+  btnProximo.onclick = ()=>{
+    if(!coletarStep()) return
+    if(step<3){step++;renderStep();atualizarBotoes()}
+    else salvarServico(dados)
+  }
+  footer.appendChild(btnProximo)
+
+  function atualizarBotoes(){
+    document.getElementById('btnAnterior').style.display = step>1?'':'none'
+    document.getElementById('btnRascunho').style.display = step===1?'':'none'
+    document.getElementById('btnProximo').textContent = step===3?'Salvar serviço':'Próximo →'
+    document.getElementById('btnProximo').className = step===3?'btn btn-success':'btn btn-primary'
+  }
+
+  renderStep()
+  atualizarBotoes()
+}
+
+function renderFormEditar(s){
+  const body = document.getElementById('modalBody')
+  const footer = document.getElementById('modalFooter')
+  const lucro = (s.recebido&&s.custoMaterial)?(Number(s.recebido)-Number(s.custoMaterial)):null
+
+  body.innerHTML = `
+    <div class="form-section">① Agendamento</div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Data</label><input type="date" id="e_data" value="${s.data}"></div>
+      <div class="form-group"><label>Cliente</label><input type="text" id="e_cliente" value="${s.cliente||''}"></div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Telefone</label><input type="text" id="e_tel" value="${s.telefone||''}"></div>
+      <div class="form-group"><label>Modelo</label><input type="text" id="e_modelo" value="${s.modelo||''}"></div>
+    </div>
+    <div class="form-row form-row-3">
+      <div class="form-group"><label>Categoria</label><select id="e_cat">
+        ${['Insulfilm','Envelopamento','PPF','Insulfilm + Envelopamento','Insulfilm + PPF','Envelopamento + PPF'].map(c=>`<option ${s.categoria===c?'selected':''}>${c}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Marca/Filme</label><select id="e_marca">
+        ${['Across','Garware','3M Color Stable','3M Cristaline','FX G35','FX G20/G05','Cerâmica IR','Oracal','Beaver','SID','Mactac','XPEL','Outro'].map(m=>`<option ${s.marca===m?'selected':''}>${m}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Serviço</label><select id="e_serv">
+        ${['Laterais e traseiro','Completo','Parabrisa','Teto flutuante','Chrome delete','Capô','Parcial','PPF Frontal','PPF Farois','Combo'].map(v=>`<option ${s.servico===v?'selected':''}>${v}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Período</label><select id="e_per">
+        ${['Manhã','Tarde','Meio período','Dia todo'].map(p=>`<option ${s.periodo===p?'selected':''}>${p}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Encaixe?</label><select id="e_enc">
+        <option ${s.encaixe==='Sim'?'selected':''}>Sim</option>
+        <option ${s.encaixe==='Não'?'selected':''}>Não</option>
+      </select></div>
+    </div>
+    <div class="form-section">② Fechamento</div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Valor cobrado (R$)</label><input type="number" id="e_valor" value="${s.valorCobrado||''}" placeholder="0.00" step="0.01"></div>
+      <div class="form-group"><label>Custo do material (R$)</label><input type="number" id="e_material" value="${s.custoMaterial||''}" placeholder="0.00" step="0.01"></div>
+    </div>
+    <div class="form-section">③ Recebimento</div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Forma de pagamento</label><select id="e_pgto">
+        ${['Dinheiro','Pix','Débito','Crédito 1x','Crédito 2x','Crédito 3x','Crédito 4x','Crédito 5x','Crédito 6x','Crédito 7x','Crédito 8x','Crédito 9x','Crédito 10x'].map(p=>`<option ${s.formaPgto===p?'selected':''}>${p}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Recebido limpo (R$)</label><input type="number" id="e_recebido" value="${s.recebido||''}" placeholder="0.00" step="0.01"></div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label>Data recebimento</label><input type="date" id="e_dtreceb" value="${s.dataRecebimento||''}"></div>
+      <div class="form-group"><label>Como chegou</label><select id="e_canal">
+        ${['Indicação','Instagram','Google','Retorno','Passante','WhatsApp','Outros'].map(c=>`<option ${s.comoChegou===c?'selected':''}>${c}</option>`).join('')}
+      </select></div>
+    </div>
+    ${lucro!==null?`<div class="lucro-display"><div class="lbl">Lucro bruto</div><div class="val" style="color:${lucro>0?'var(--verde)':'var(--domingo)'}">${fmtMoeda(lucro)}</div></div>`:''}
+  `
+
+  footer.innerHTML = ''
+  const btnDel = document.createElement('button')
+  btnDel.className='btn btn-danger btn-sm'; btnDel.textContent='Excluir'
+  btnDel.onclick = ()=>excluirServico(s.id)
+  footer.appendChild(btnDel)
+
+  const btnCancelar = document.createElement('button')
+  btnCancelar.className='btn btn-secondary'; btnCancelar.textContent='Cancelar'
+  btnCancelar.onclick = fecharModal
+  footer.appendChild(btnCancelar)
+
+  const btnSalvar = document.createElement('button')
+  btnSalvar.className='btn btn-success'; btnSalvar.textContent='Salvar alterações'
+  btnSalvar.onclick = ()=>{
+    const upd = {
+      ...s,
+      data: document.getElementById('e_data').value,
+      cliente: document.getElementById('e_cliente').value,
+      telefone: document.getElementById('e_tel').value,
+      modelo: document.getElementById('e_modelo').value,
+      categoria: document.getElementById('e_cat').value,
+      marca: document.getElementById('e_marca').value,
+      servico: document.getElementById('e_serv').value,
+      periodo: document.getElementById('e_per').value,
+      encaixe: document.getElementById('e_enc').value,
+      valorCobrado: document.getElementById('e_valor').value,
+      custoMaterial: document.getElementById('e_material').value,
+      formaPgto: document.getElementById('e_pgto').value,
+      recebido: document.getElementById('e_recebido').value,
+      dataRecebimento: document.getElementById('e_dtreceb').value,
+      comoChegou: document.getElementById('e_canal').value,
+    }
+    const servicos = getServicos()
+    const idx = servicos.findIndex(sv=>sv.id===s.id)
+    if(idx>=0) servicos[idx]=upd
+    salvarServicos(servicos)
+    fecharModal()
+    renderAgenda()
+    showToast('Serviço atualizado!')
+  }
+  footer.appendChild(btnSalvar)
+}
+
+function salvarServico(dados){
+  const servicos = getServicos()
+  const novo = {
+    id: 'srv_'+Date.now()+'_'+Math.random().toString(36).substr(2,5),
+    ...dados
+  }
+  servicos.push(novo)
+  salvarServicos(servicos)
+  fecharModal()
+  // Navegar para o mês do serviço
+  if(dados.data){
+    const d = new Date(dados.data+'T12:00:00')
+    mesSelecionado = d.getMonth()
+    anoSelecionado = d.getFullYear()
+  }
+  renderAgenda()
+  showToast('Serviço salvo com sucesso!')
+}
+
+function excluirServico(id){
+  if(!confirm('Excluir este serviço?')) return
+  const servicos = getServicos().filter(s=>s.id!==id)
+  salvarServicos(servicos)
+  fecharModal()
+  renderAgenda()
+  showToast('Serviço excluído.')
+}
+
+// ============================================================
+// CONFIG
+// ============================================================
+function renderConfig(){
+  const cfg = getConfig()
+  const container = document.getElementById('configFixos')
+  container.innerHTML = ''
+  cfg.fixos.forEach((f,i)=>{
+    const row = document.createElement('div')
+    row.className = 'config-row'
+    row.innerHTML = `
+      <span class="config-label">${f.nome}</span>
+      <input class="config-input" type="number" id="cfg_${i}" value="${f.valor}" step="0.01" oninput="atualizarTotalFixo()">
+    `
+    container.appendChild(row)
+  })
+  atualizarTotalFixo()
+}
+
+function atualizarTotalFixo(){
+  const cfg = getConfig()
+  let total = 0
+  cfg.fixos.forEach((_,i)=>{
+    const el = document.getElementById('cfg_'+i)
+    if(el) total += parseFloat(el.value||0)
+  })
+  document.getElementById('totalFixo').textContent = fmtMoeda(total)
+}
+
+function salvarConfig(){
+  const cfg = getConfig()
+  cfg.fixos.forEach((_,i)=>{
+    const el = document.getElementById('cfg_'+i)
+    if(el) cfg.fixos[i].valor = parseFloat(el.value||0)
+  })
+  salvarConfigData(cfg)
+  showToast('Configurações salvas!')
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){
+  const t = document.getElementById('toast')
+  t.textContent = msg
+  t.classList.add('show')
+  setTimeout(()=>t.classList.remove('show'),2500)
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderAgenda()
+</script>
+</body>
+</html>
