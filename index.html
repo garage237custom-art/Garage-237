@@ -22,13 +22,13 @@ body{font-family:Arial,sans-serif;background:#f4f4f4;color:#222;font-size:13px}
 .nav-btn:hover:not(.active){background:rgba(255,255,255,0.15);color:white}
 
 /* MONTH STRIP */
-.month-strip{background:white;border-bottom:1px solid #e0e0e0;padding:8px 16px;display:flex;gap:6px;overflow-x:auto}
+.month-strip{background:white;border-bottom:1px solid #e0e0e0;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;position:sticky;top:48px;z-index:99}
 .month-btn{padding:4px 12px;border-radius:20px;border:1px solid #ddd;font-size:11px;cursor:pointer;background:white;color:#666;white-space:nowrap;transition:all 0.15s}
 .month-btn.active{background:var(--azul);color:white;border-color:var(--azul);font-weight:700}
 .month-btn:hover:not(.active){border-color:var(--azul);color:var(--azul)}
 
 /* ACTION BAR */
-.action-bar{background:white;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e0e0e0}
+.action-bar{background:white;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e0e0e0;position:sticky;top:88px;z-index:98}
 .btn{padding:7px 16px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.15s}
 .btn-primary{background:var(--azul);color:white}
 .btn-primary:hover{background:#1558b0}
@@ -47,7 +47,7 @@ body{font-family:Arial,sans-serif;background:#f4f4f4;color:#222;font-size:13px}
 /* TABELA AGENDA */
 .table-wrap{overflow-x:auto;background:white}
 table.agenda{width:100%;border-collapse:collapse;font-size:11px;min-width:900px}
-table.agenda th{padding:6px 8px;font-weight:700;font-size:10px;text-align:center;border:0.5px solid rgba(255,255,255,0.3);white-space:nowrap;position:sticky;top:48px}
+table.agenda th{padding:6px 8px;font-weight:700;font-size:10px;text-align:center;border:0.5px solid rgba(255,255,255,0.3);white-space:nowrap;position:sticky;top:140px}
 table.agenda td{padding:5px 8px;border-bottom:0.5px solid #e8e8e8;border-right:0.5px solid #f0f0f0;white-space:nowrap;vertical-align:middle}
 table.agenda tr:hover td:not(.domingo):not(.sabado){background:#fafafa}
 .th-azul{background:var(--azul)}
